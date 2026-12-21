@@ -2,7 +2,7 @@
 
 This document is the extended articulation of the authorial voice and intellectual thesis for Daniel Iván Parra Verde's engineering blog. It is **series-agnostic** — it applies equally to the ML Platform and AI Engineering series.
 
-Personal details (professional background, credibility anchors, timeline) are kept in `applications/personal_context.md` and `tex/english.tex`. Do not duplicate them here.
+Personal details (professional background, credibility anchors, timeline) are kept in the private files listed in `../_SKILL.md`. Do not duplicate them here.
 
 ---
 

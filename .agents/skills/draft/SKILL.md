@@ -6,20 +6,21 @@ description: >
 
 # Career Draft
 
-Read `_SKILL.md` for private candidate context (role anchors and verified metrics). Never leak private context into public files or git history.
+Read `_SKILL.md` for private context: role anchors, verified metrics, the cover letter template, and the outside-work rules every public draft must respect. Never leak private context into public files or git history. Paths below are relative to the repo root.
 
 ## Gotchas
 
 - **NO EM DASHES** (`—`). Replace with commas, periods, or parentheses. No exceptions.
 - Do not include compensation, rates, or negotiation context in any draft.
-- NEVER invent unverified skills. Restrict to verified achievements in `_SKILL.md`.
+- NEVER invent unverified skills. Restrict to the verified achievements in `_SKILL.md`.
 - Experience claim: exactly **+4 years** Python/ML.
-- Cover letter file path: `../../applications/<company>/<role>_cover_letter.md`
+- Check the outside-work rules in `_SKILL.md` before any public draft (LinkedIn posts, outreach, replies).
+- Cover letter output path: `applications/<company>/<role>_cover_letter.md`
 - PDF export: `make letter company="<company>" role="<role>"`
 
 ## Cover Letters
 
-Canonical template: `../../applications/deloitte/data_scientist_cover_letter.md`
+The canonical template path is in `_SKILL.md`.
 
 ```yaml
 geometry: margin=1in
@@ -27,45 +28,39 @@ fontsize: 11pt
 fontfamily: mathpazo
 ```
 
-LaTeX structure: `\begin{flushleft}` sender block → `\vspace{1em}` → `\begin{flushleft}` addressee block → `\vspace{1em}` → `\textbf{Re: <Role Title>}` → body →
-`Sincerely,` + `\vspace{1em}` + `\textbf{Daniel Iván Parra Verde}`
+LaTeX structure: `\begin{flushleft}` sender block, `\vspace{1em}`, `\begin{flushleft}` addressee block, `\vspace{1em}`, `\textbf{Re: <Role Title>}`, body, then `Sincerely,` + `\vspace{1em}` + `\textbf{Daniel Iván Parra Verde}`.
 
 Writing structure:
-1. **Hook** — 1 sentence on a concrete production fact (metric, scale, tech)
-2. **Body** — 2-3 paragraphs matching JD requirements, verifiable metrics, named technologies, production experience, aws certifications and if applicable a work sample from a github repository or live hosted demo.
-   Every paragraph needs at least one metric.
-3. **Stack pivot** — 1 sentence acknowledging a different cloud/tool if required
-4. **CTA** — 1 sentence call to action
+1. **Hook**: 1 sentence on a concrete production fact (metric, scale, tech).
+2. **Body**: 2-3 paragraphs matching JD requirements, verifiable metrics, named technologies, production experience, AWS certifications and, if applicable, a work sample from a GitHub repository or live hosted demo. Every paragraph needs at least one metric.
+3. **Stack pivot**: 1 sentence acknowledging a different cloud or tool if required.
+4. **CTA**: 1 sentence call to action.
 
-## Role-Specific Anchors
+## Role Anchors
 
-- **Data Science** → Kuona (forecasting, price elasticity analysis)
-- **AI Engineering** → Entropía (end-to-end prototype in production) + Arkham
-  (optimized reliability, 0-1 capabilities). Do NOT claim "fully scalable agent."
-- **ML Engineering** → Arkham (scaling AWS trainings, SDK integration for FDE teams)
+Pick the anchor role for the target track (Data Science, AI Engineering, ML Engineering) from `_SKILL.md`. Never overstate scale or ownership beyond what it records.
 
 ## Warm Lead & Recruiter Replies
 
-Output: 3-4 sentences OR 2-3 bullets with line breaks for skimmability.
-Write the draft title at the top. Mirror the exact job title from the JD in the opening hook.
+Output: 3-4 sentences OR 2-3 bullets with line breaks for skimmability. Write the draft title at the top. Mirror the exact job title from the JD in the opening hook.
 
 **Link strategy by persona:**
 
 | Persona | Link |
 |---|---|
-| **Founders/Startups** | `github.com/danivpv/ml-platform` + `danivpv.com/blog` |
-| **MLOps/Platform Recruiters** | `danivpv.com/blog` |
-| **Agency Recruiters** | `danivpv.com` + `github.com/danivpv` |
+| **Founders/Startups** | `https://github.com/danivpv/ml-platform` + `https://danivpv.com/blog` |
+| **MLOps/Platform Recruiters** | `https://danivpv.com/blog` |
+| **Agency Recruiters** | `https://danivpv.com` + `https://github.com/danivpv` |
 
 Weave ONE domain URL naturally into the closing sentence. Never use robotic link dumps.
 
 Categorization:
-- **Founders** — 1 concrete metric matching their stack, agree to call
-- **Agency.** Tight matrix (+4 yrs ML/AI), 0 for unknowns. Do not discuss compensation.
-- **Academic/Unpaid** — politely decline
+- **Founders**: 1 concrete metric matching their stack, agree to call.
+- **Agency**: tight matrix (+4 yrs ML/AI), 0 for unknowns. Do not discuss compensation.
+- **Academic/Unpaid**: politely decline.
 
 ## Other Output Types
 
-- **Form answers**: concise, direct, within character limits
-- **CV bullets**: active verbs, quantifiable impact, zero line-wrap, 1-page XeLaTeX constraint
-- **Email replies**: Keep concise and direct. End with a simple sign-off line (e.g. "Warm regards,"). Never generate candidate signature, title, phone, links, or contact blocks; the candidate uses an automated client signature with verified Credly badges.
+- **Form answers**: concise, direct, within character limits.
+- **CV bullets**: active verbs, quantifiable impact, zero line-wrap, 1-page XeLaTeX constraint.
+- **Email replies**: concise and direct. End with a simple sign-off line (e.g. "Warm regards,"). Never generate a candidate signature, title, phone, links, or contact block; the candidate uses an automated client signature with verified Credly badges.

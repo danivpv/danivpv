@@ -34,9 +34,7 @@ All task-specific execution context lives in `.agents/skills/`. Load the relevan
 | `interview-prep` | Prepare for an interview or research a company |
 | `triage` | Rank and triage a batch of job descriptions |
 | `draft-blog` | Write or refine a blog post |
-| `plan-blog-series` | Structure or update a blog series plan |
-| `draft-skill` | Create or audit an Agent Skill |
-| `session-recovery` | Recover an interrupted session |
+| `realign` | Realign roadmap, series plan and career plan with what was built, after a scope or a constraint change; plan a new series |
 
 ## Global Rules
 

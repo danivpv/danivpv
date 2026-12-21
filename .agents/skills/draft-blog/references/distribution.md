@@ -1,55 +1,28 @@
-# Distribution & Strategy Reference
+# Distribution Reference
 
-Declarative setup, strategic cadence, and publishing workflow for Daniel Iván Parra Verde's engineering blog.
+How a finished post reaches readers. Paths are relative to the repo root.
 
----
+## Cadence
 
-## 1. Strategy: SEO vs. LinkedIn Distribution
+- About one post every two months in the first half of 2027. The live schedule is in `blogs/<series-name>/plan.md`.
+- Publish the blog on a **Tuesday**. In a holiday week, publish the blog when ready and hold the LinkedIn post for the first full work week.
+- In months without a post, publish one LinkedIn post that reuses published material (a diagram and three points). Do not write study-notes posts.
+- Only the ML Platform series is active. The AI Engineering series is paused, so there is no interleaving between series for now.
 
-### The SEO Layer: Keep Clusters Separate, Bridge Them Once
-Search engines reward topical focus per cluster, not breadth per site. Mixing ML-platform and DSPy/AI-engineering content dilutes both.
-- **Two distinct clusters:** `ml-platform` posts link to each other; `ai-engineering` posts link to each other. Do not cross-link between them early on.
-- **Consistent tagging:** Keep URL/slug structure and tags consistent within each cluster (e.g., `#mlops #aws #mlflow #feast` vs. `#dspy #aiengineering`). Do not blend the hashtag sets.
-- **The Pillar Post:** Your Phase 5 convergence post is the pillar-in-waiting. That's the *only* post allowed to bridge both clusters. It becomes a massive backlink magnet ("the post that unifies MLOps and DSPy") once both clusters have enough depth to support the argument.
+## LinkedIn
 
-### The LinkedIn Layer: Interleave, Don't Sequence
-On LinkedIn, you optimize for human attention span and your positioning as a job-seeker, not crawlers.
-- **Persona coverage:** ML-platform posts pull in infra/MLOps hiring managers; AI-engineering posts pull in applied-AI hiring managers. Running both in parallel keeps you visible to both distinct hiring pools.
-- **Personal branding:** Interleaving allows each post to carry a light throughline ("same operational discipline, different algorithm class"). This signals your convergence thesis early without needing to state it outright, compounding your personal brand week-over-week.
+- Reuse the same skeleton for every post: the last-mile framing, a short list of what was built, the structural claim, and the closing question from the plan's CTA table.
+- Stay online and reply to comments for the first 60 minutes after posting. That matters more than the exact hour.
 
-### Execution Tactics
-- **Don't announce the convergence early:** Let each series stand alone for the first 2–3 posts. If people smell a "pitch" or a marketing arc, they disengage.
-- **Signature post skeleton:** Reuse the same structure across both series (last-mile framing, deliverables bullet list, structural claim, closing question). This consistency acts as the glue that unifies your voice.
-- **Comment-window discipline:** Being online and replying for the first 60 minutes after publishing is the single highest-leverage lever per post. It matters more than the exact day/hour.
+## SEO and Canonical Syndication
 
----
+- The source of truth is `https://danivpv.com/blog/<slug>`. Every syndicated copy sets its canonical URL there, so ranking authority stays on the personal domain.
+- Keep each series a separate topical cluster: posts link within their series. A bridge post between series comes only once both have enough depth.
 
-## 2. 10-Week Interleaved Cadence
+### Frontmatter Schema (Non-Negotiable)
 
-One post per week, alternating series. Publish on **Wednesdays, ~10–11am CST** (except Week 2 due to setup). 
-This consistency trains LinkedIn's algorithm to distribute your content to the same audience repeatedly.
+Every draft (`blogs/<series-name>/<part-number>/<slug>.md`) uses:
 
-| Week | Series | Post / Topic |
-|---|---|---|
-| **1** | ML-Platform | Part 1 (already live) |
-| **2** | AI-Engineering | Phase 1 — "The Imperative Mess" |
-| **3** | ML-Platform | Part 2 — CQRS FastAPI layer |
-| **4** | AI-Engineering | Phase 2 — Compliance Agent |
-| **5** | ML-Platform | Part 3 |
-| **6** | AI-Engineering | Phase 3 — Evaluation |
-| **7** | ML-Platform | Part 4 |
-| **8** | AI-Engineering | Phase 4 — Optimization |
-| **9** | ML-Platform | Part 5 (monitoring/dashboard) |
-| **10** | AI-Engineering | Phase 5 — Convergence (pillar moment) |
-
----
-
-## 3. SEO & Canonical Syndication
-
-When publishing across multiple platforms (`dev.to`, Medium, `danivpv.com`), always use a canonical URL pointing to your primary **Source of Truth** (`https://danivpv.com/blog/<slug>`). This passes 100% of the SEO ranking authority to your personal domain. Do not embed external article widgets on your site.
-
-### Frontmatter Ground Truth Schema (Non-Negotiable)
-Every draft (`blogs/<series-name>/<part-number>/blog.md`) MUST use this schema:
 ```yaml
 ---
 canonical_url: https://danivpv.com/blog/<slug>
@@ -64,39 +37,18 @@ cover_image:
 ---
 ```
 
----
+## Publishing Workflow
 
-## 4. Platforms & One-Time Setup
+- **Hub:** `../portfolio/content/blog/<slug>.md`, published first.
+- **Spokes** (scripts in `.agents/skills/draft-blog/scripts/`, each pushes a **draft**):
+  - `publish_devto.py`: dev.to, the primary syndication target. Needs `DEVTO_API_KEY`.
+  - `publish_medium.py`: Medium; converts tables to lists. API access for new accounts is uncertain; check before relying on it.
+  - `post_x_article.py`: X Articles via X API v2; not verified against the current API.
 
-| Platform | Role | Setup Notes |
-|---|---|---|
-| **dev.to** | Primary Automated Target | Cleanest REST API. `DEVTO_API_KEY` saved in env. |
-| **X (Twitter)** | Long-form Practitioner Reach | Requires `X_API_KEY`, `X_ACCESS_TOKEN`, etc. with `tweet.write` and `article.write` scopes. |
-| **Medium** | Secondary Canonical Host | Massive general tech reach. API access may require emailing Medium support for new accounts. |
-
----
-
-## 5. Publishing Workflow (The Hub-and-Spoke Engine)
-
-All scripts are in `blogs/scripts/` and push as **DRAFT** by default.
-
-- **Hub:** `portfolio/content/blog/<slug>.md` (Indexed first, holds SEO authority).
-- **Automated Spokes:**
-  - `publish_devto.py`: Natively supports tables, syntax highlighting, canonical URLs.
-  - `publish_medium.py`: Pre-processes Markdown into Medium-friendly HTML (converts tables to `<ul><li>` bulleted lists so data isn't garbled, maps headings to Medium DOM classes).
-  - `post_x_article.py`: Pushes native Markdown via X API v2 `/2/articles`.
-
-**Execution Commands:**
 ```bash
-# 1. Push draft to dev.to
-uv run python blogs/scripts/publish_devto.py blogs/ml-platform/1/<slug>.md
-
-# 2. Push draft to X Articles
-uv run python blogs/scripts/post_x_article.py blogs/ml-platform/1/<slug>.md
-
-# 3. Post summary thread to X
-uv run python blogs/scripts/post_x_thread.py blogs/ml-platform/1/thread.json
-
-# 4. Push draft to Medium (Auto-converts Markdown tables)
-uv run python blogs/scripts/publish_medium.py blogs/ml-platform/1/<slug>.md
+uv run python .agents/skills/draft-blog/scripts/publish_devto.py blogs/ml-platform/<part>/<slug>.md
+uv run python .agents/skills/draft-blog/scripts/publish_medium.py blogs/ml-platform/<part>/<slug>.md
+uv run python .agents/skills/draft-blog/scripts/post_x_article.py blogs/ml-platform/<part>/<slug>.md
 ```
+
+The choice of primary platform (dev.to or Medium) is an open item in each series plan.

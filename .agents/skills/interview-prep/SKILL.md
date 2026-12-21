@@ -16,7 +16,7 @@ Given a job description or company name, execute these 5 steps:
 
 2. **System Design & Topics** — Identify 2-3 high-probability system design patterns or architectural topics likely to come up. Be specific to the role.
 
-3. **STAR Stories & Metrics** — Select 2-3 tailored STAR stories from `../../applications/personal_context.md` with verifiable numbers. Never fabricate metrics.
+3. **STAR Stories & Metrics** — Select 2-3 tailored STAR stories from the sources listed in `_SKILL.md`, with verifiable numbers. Never fabricate metrics.
 
 4. **Gap Pivots & Anchors.** For missing tools (for example, Azure), provide exact pivot scripts. Example: "0 years Azure, extensive AWS. Cloud compute principles transfer rapidly." Reiterate the seniority anchor for a Senior AI / MLOps Engineer.
 
