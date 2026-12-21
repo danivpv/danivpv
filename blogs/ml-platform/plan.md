@@ -2,9 +2,10 @@
 
 **GitHub repo**: https://github.com/danivpv/ml-platform
 **Local repo**: ../ml-platform
-**Status**: Part 1 codebase ready (v1 deployed). Part 2 written (Aug 7, 2026 — API Boundary & Stateful Orchestration). Parts 3–6 TBD (refine as builds complete).
-**Format**: 4–6 focused deep dives, one per month.
-**Primary audience**: Persona A (DS turned ML engineer) and Persona B (senior SWE entering ML)
+**Status** (updated 2026-12-21): Parts 1 and 2 published. Part 3 (Developer Experience) is finished; target Tue Jan 12, 2027, blog and LinkedIn the same day. Part 4 (Online Serving) builds on two Saturdays in January and publishes Tue Feb 9. No new build from February to April. Part 5 (Training) and Part 6 (DevSecOps and FinOps) follow, in an order set in March 2027. Later parts are undated.
+**Format**: one focused deep dive about every two months in the first half of 2027; each build scope fits 2 to 3 Saturdays.
+**Primary audience**: Persona C (tech leads, ML directors, hiring managers). Persona B in technical sections.
+**Separation rule**: built on personal time, hardware and AWS account, with synthetic data. The platform stays AWS-native and serverless (CDK, ECS Fargate, EventBridge, Step Functions). Never include employer code, data, designs or practices.
 
 ---
 
@@ -40,6 +41,7 @@ Primary: Persona C across all parts — written for senior engineers, tech leads
 |---|---|---|---|
 | **IaC makes infrastructure legible, auditable, and safe** | AWS CDK codifies infrastructure as versioned Python — every resource is traceable, every cost is attributable, teardown is a single command. The alternative (console-clicked resources, opaque managed platforms) creates silent financial risk that is nearly impossible to audit after the fact. | PRD §2.1: CDK chosen over Terraform and manual console for "Python end-to-end; constructs allow logical units to be composed and tested independently." Personal: left a SageMaker compute resource running for a month as a student with no visibility into why costs accumulated. | Parts 1 + 4 |
 | **Two-pizza teams with CI/CD culture enable faster iteration — but senior judgment still matters** | Bezos's two-pizza model, combined with a CI/CD culture, eliminates handoff overhead. AI tools lower the floor for domain-crossing at junior/intermediate levels. But at senior and above, the bottleneck shifts to knowing *what not to build*, long-term system evolution, and communicating trade-offs to non-technical stakeholders — judgment that AI does not yet replace. | PRD §2.2: monorepo chosen because "one component with tightly coupled parts that deploy together — split only when packages are reused across independent applications or owned by separate teams." That is a judgment call, not a search result. | Parts 1 + 2 |
+| **Agents write the code; the engineer owns the design and the checks** | Decisions that are easy to extend and easy to verify: boundaries that keep each deployment's surface small and each unit testable alone, enforced by machines rather than by memory, so neither a human nor an agent can drift from them. | `AGENTS.md` and the decision log; import-linter contracts; one file list per image; `JobRunner`/`Scheduler` seams (Part 3). | Part 3 onward |
 | **Building from scratch teaches what managed platforms actually do — and at what cost** | Rather than certifying for SageMaker, building equivalent infrastructure from first principles reveals what managed ML platforms solve, what they abstract away, and the exact cost of that abstraction. Empirically: Aurora Serverless v2 has no true zero floor (PRD §2.7 — minimum ACU bills continuously, making it more expensive than a fixed micro RDS at this scale despite the "serverless" label); a NAT Gateway adds ~$32/month for private subnets that aren't needed at MVP scale (PRD §2.10); an ALB adds ~$16/month that isn't justified for a single-user v1 (PRD §2.9). These are not opinions — they are measured AWS pricing tradeoffs documented in the decision log. The outcome of building this is not a faster platform — it is the ability to evaluate options and communicate tradeoffs with authority. | PRD §2.7, §2.9, §2.10: concrete cost decisions with documented alternatives and rationale. | Part 1 |
 
 ---
@@ -83,115 +85,73 @@ Primary: Persona C across all parts — written for senior engineers, tech leads
 
 ---
 
-## Part 3 — "The Training Subsystem: Developer Loop and Pipeline Hardening"
+## Part 3 (Developer Experience): "The Feedback Ladder"
 
-**Status**: ⏳ Planning phase. Next to be built.
-**Thesis**: *A 15-minute cloud deployment cycle per code change kills iteration velocity. This part collapses the loop to 3 seconds with local Docker Compose mocking, then hardens the training pipeline with a strict OOP protocol so onboarding a new model is a configuration decision, not a code change.*
-**Target persona**: B + C. Proves engineering velocity and systems design discipline.
-**Format**: Architecture decision log (problem → decision → rationale)
+**Status**: Finished (`3/the-feedback-ladder.md`). Target Tue Jan 12, 2027, blog and LinkedIn the same day. CI/CD moved to Part 6.
+**Thesis**: *Part 2 drew the boundary at the API; this one moves it inside the platform, so each unit changes, is checked and ships alone, and most mistakes surface on a laptop.*
+**Target persona**: C primary, B in technical sections.
+**Format**: building in public; decisions and trade-offs, not a tutorial.
 
 ### Title (Working)
-> "The Training Subsystem: Developer Loop and Pipeline Hardening"
-
-### Opening Hook
-> *Hook to be drafted.*
+> "The Feedback Ladder: Catching ML Platform Mistakes Before They Reach AWS"
 
 ### Outline
+0. **Hook**: the design said iterating on compute never touches data; every code change gave all four images new tags, MLflow (stateful stack) included.
+1. **Each container is its own deployment unit**: one build context per image, a root `.dockerignore` of `*` that fails fast, the CDK quirks.
+2. **Boundaries a linter enforces**: three import contracts, environment variables as the only contract between infrastructure and containers.
+3. **The laptop is another backend**: `JobRunner` and `Scheduler` with AWS and local backends, chosen once at startup.
+4. **The feedback ladder**: levels 0 to 4, git hooks as the first rung.
+5. **What review is for**: three defects caught before the first deploy (MLflow unreachable, tag permission, routing in the stateful stack).
+6. **What a laptop cannot prove**: the handover to Online Serving, which opens with the first deploy. One line: `BaseMLModel` moved to Part 5.
 
-1. **The iteration velocity problem** — Why 15-minute cloud deployments kill the training development cycle. The cost of testing a single code change in a Fargate environment.
-2. **Local Docker Compose mocking (Epic 1)** — Dropping iteration time to 3 seconds by mocking the FastAPI catalog, MLflow, and RDS locally. What components need mocking and why.
-3. **The `BaseMLModel` Protocol (Epic 2)** — Defining a strict OOP contract so a generic `TrainingDispatcher` can dynamically pull features and train any model without touching core platform code.
-4. **A second use case** — Introducing a real use case to force the decoupling and prove the abstraction holds under different model types.
-
-### Pesky Bug
-TBD from build log.
+### Numbers
+- Only measured numbers, each checked against the repo before publishing. Part 2 promised "15 minutes to 3 seconds": repeat it only if measured.
 
 ---
 
-## Part 4 — "The Inference Subsystem: From Batch to Online Serving"
+## Part 4 (Serving): "Online Serving"
 
-**Status**: ⏳ TBD.
-**Thesis**: *Batch inference is the starting point, not the destination. This part irons the batch pipeline to production quality, then extends the platform to real-time online serving, introducing process isolation so one degraded model cannot take down all inference.*
-**Target persona**: B + C. Proves readiness for ML Engineer roles focused on high-throughput, low-latency serving.
+**Status**: ⏳ Next. Build Sat Jan 16 and Sat Jan 23, write Sat Jan 30, publish Tue Feb 9 (blog and LinkedIn the same day). If the endpoint does not serve by the end of Jan 23, apply the scope cut below instead of adding a day.
+**Thesis**: *Online serving is only as fresh as its slowest scheduled job: serving and scheduling are one reliability problem.*
+**Target persona**: C primary, B in technical sections.
 **Format**: Systems argument + architecture diagram + code evidence
 
-### Title (Working)
-> "The Inference Subsystem: From Batch to Online Serving"
-
-### Opening Hook
-> *Hook to be drafted.*
-
 ### Outline
+1. **Materialization as a scheduled job**: Feast materialization from the offline store to the DynamoDB online store, as a one-step job on the existing `JobRunner` and `Scheduler` (no Step Functions needed yet).
+2. **Schedules that survive deploys**: schedules target the task definition family, with a DLQ, retries and an alarm, because stale features fail silently.
+3. **BentoML on Fargate**: loading the MLflow `@champion` at runtime; process isolation between the HTTP server and model runners.
+4. **Online feature retrieval**: `get_online_features()` from DynamoDB during inference.
+5. **The first deploy**: this version of the platform deployed to dev for the first time, which proves what Part 3 could only check locally (IAM, networking, private DNS).
 
-1. **Hardening batch inference** — What production-grade batch inference requires beyond a scheduled Fargate task: retry logic, failure alerting, output validation.
-2. **The case for online serving** — When batch latency is no longer acceptable: latency requirements, real-time feature retrieval, on-demand prediction.
-3. **BentoML on Fargate** — Process isolation as the core design choice: decoupling the HTTP API server from model execution runners so one memory-leaking model cannot crash all inference.
-4. **Online feature retrieval** — Transitioning from S3 batch joins to Feast's DynamoDB online store for real-time, low-latency lookups.
-5. **Dynamic model loading** — Resolving models from the catalog DB and pulling `@champion` aliases from MLflow at runtime without framework coupling.
+Scope cut if two build days are not enough: one model behind one endpoint that reads the online store; multi-model isolation and autoscaling tuning later.
 
 ### Pesky Bug
 TBD from build log.
 
 ---
 
-## Part 5 — "The Application Layer: Real-World Case Studies"
+## Part 5 (Training): "Pipelines, Runs and a Second Use Case"
 
-**Status**: ⏳ TBD.
-**Thesis**: *A platform's true value is proven by the applications built on top of it. True operational limits are only discovered when onboarding complex, messy, real-world data science workloads.*
-**Target persona**: C primary (ML Directors). Directly appeals to Data Science leadership by proving you can solve complex DS math (causal inference, OR) *and* deploy it on your own infrastructure.
-**Format**: Case studies (one per post)
-
-### Title 
-> "WIP"
-
-### Opening Hook
-> *"WIP"*
-
-### Outline
-1. **Case Study Series** — We will run a series of blogs, each implementing a concrete business case on top of our API. Examples include:
-   - *CPG Promotional Spend (Double Machine Learning)*: Testing the platform's ability to handle causal inference and endogeneity traps.
-   - *B2B SaaS Churn (HistGradientBoosting)*: Testing the platform's ability to optimize for precision-under-capacity constraints (Precision @ K).
-   - *Fraud Detection (Isolation Forest + XGBoost)*: Testing zero-day anomaly detection and extreme class imbalance in the online serving path.
+**Status**: ⏳ After the April talk. Order with Part 6 set in March 2027.
+**Thesis (draft)**: *A platform earns trust when every prediction traces back to a run, a model version and its data.*
+**Outline (draft)**: Step Functions pipelines (PRD 2.8), run records and audit (PRD 2.9), the `BaseMLModel` protocol and dispatcher, and a second real use case that forces the decoupling.
 
 ---
 
-## Part 6 — "The Monitoring Subsystem: Drift Detection and Operational Observability"
+## Part 6 (DevSecOps and FinOps): "Guardrails in the Pipeline"
 
-**Status**: ⏳ TBD.
-**Thesis**: *A model that degrades silently is worse than a model that fails loudly. This part adds the monitoring layer: data drift detection, prediction distribution tracking, and alerting pipelines that close the operational feedback loop from production serving back to retraining.*
-**Target persona**: C primary (ML directors, senior engineers). Demonstrates operational maturity beyond initial deployment.
-**Format**: Systems argument + monitoring architecture
-
-### Title (Working)
-> "The Monitoring Subsystem: Drift Detection and Operational Observability"
-
-### Outline
-
-1. **The silent failure problem** — Why infrastructure health monitoring (Part 1) is not the same as model quality monitoring. What "the model is degrading" actually means and who is responsible.
-2. **Data drift detection** — Monitoring input feature distributions against training baselines. When to trigger retraining.
-3. **Prediction distribution tracking** — Monitoring output score distributions for anomaly detection.
-4. **Closing the feedback loop** — How monitoring alerts connect back to the training subsystem (Part 3) to trigger retraining pipelines.
-
-### Pesky Bug
-TBD.
+**Status**: ⏳ After the April talk. May swap with Part 5 (set in March 2027).
+**Thesis (draft)**: *Security and cost policies belong in the pipeline as gates that fail a build, not in a review checklist.*
+**Outline (draft)**: the CI/CD pipeline (`make check`, image scanning, dev to prod promotion), library upgrades and supply chain scanning, security linting and cdk-nag, network least privilege, required cost tags, budgets, NAT and VPC endpoint cost audit.
 
 ---
 
-## Part 7 — "The Capstone: Next.js UI Integration"
+## Later Parts (undated)
 
-**Status**: ⏳ TBD.
-**Thesis**: *A platform becomes a product when it has a user interface. Integrating a modern web dashboard proves the robustness of the underlying API and democratizes access to the model catalog.*
-**Target persona**: C + D. Demonstrates Full-Stack capability (Next.js) and product sense.
-**Format**: UI walkthrough + frontend-to-backend architecture
-
-### Title
-> "WIP"
-
-### Outline
-
-1. **Next.js UI Integration** — Building a high-level web dashboard for real-time model interaction, prediction debugging, and catalog discovery.
-2. **Model Promotion GUI** — Exposing the `@champion` promotion and rollback APIs to the end user.
-3. **Close** — A retrospective on the entire platform build.
+- **Agent access**: an MCP layer over the platform API through AgentCore Gateway, once serving and training work.
+- **Case studies**: one business case per post on top of the platform, for example CPG promotional spend (double machine learning), B2B SaaS churn (precision at K), fraud detection (anomaly detection and class imbalance in online serving).
+- **Monitoring**: drift detection, prediction distribution tracking, and the loop back to retraining.
+- **Promotion and UI**: `@champion` promotion gates and rollback, with a Next.js UI as a section, not a capstone.
 
 ---
 
@@ -205,7 +165,8 @@ CTA is finalized at write time. Tentative anchors by part:
 |---|---|---|
 | **1** | C — hiring managers, tech leads, ML directors | *What subsystem do you think is missing from this v1 architecture? And which one do you wish you had known about at the start of your career? For me, the feature store would have been a lifesaver.* |
 | **2** | B + C — Backend / Platform engineers | *When building platforms, do you prefer opinionated architectures with strict boundaries (CQRS, private subnets, NAT/ALBs), or do you favor the speed and flexibility of monolithic designs with relaxed security gates?* |
-| **3** | B + C — SWEs entering ML, platform engineers | *What is the longest deployment cycle you've had to endure just to test a simple code change? Moving from a 15-minute cloud deploy to a 3-second local loop changed how I build.* |
+| **3** | C, then B | *What is the cheapest place your platform lets a change fail?* |
+| **4** | C, then B | *How fresh are the features your online models read, and who finds out when they go stale?* |
 
 ---
 
@@ -214,6 +175,5 @@ CTA is finalized at write time. Tentative anchors by part:
 - [ ] Publishing platform: dev.to primary (recommended) vs. Medium primary
 - [ ] Author byline: "Daniel Iván Parra Verde" vs. "danivpv"
 - [ ] Cross-post to LinkedIn Articles after each post?
-- [ ] AWS User Group talk — time to coincide with Part 1 publication
-- [ ] Measure CDK infra lines before writing Part 1
-- [ ] Parts 2–4 theses: refine once respective builds are complete
+- [ ] AWS User Group talk: April 2027, after Part 4. Abstract from Part 3 (the feedback ladder), with the Part 4 endpoint as the live demo.
+- [ ] Parts 4 to 6 theses: refine once respective builds are complete
