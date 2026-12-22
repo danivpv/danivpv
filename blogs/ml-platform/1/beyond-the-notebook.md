@@ -3,11 +3,13 @@ canonical_url: https://danivpv.com/blog/beyond-the-notebook
 published: true
 series: ML Engineering
 part: 1
+project: ml-platform
+topics: [ml]
 title: "Beyond the Notebook: The Operational Reality of an Enterprise ML Platform"
 tags: [mlops, aws, mlflow, feast, python]
 date: 2026-07-18
 summary: "Data scientists solve the last-mile problem. ML engineers build the road. Here is what the ML platform engineer's piece actually looks like when built from scratch, grounded in 27 architectural decisions and hard-earned production lessons."
-cover_image:
+cover_image: /blog/beyond-the-notebook/cover.png
 ---
 
 # Beyond the Notebook: The Operational Reality of an Enterprise ML Platform
@@ -30,7 +32,7 @@ I wanted to build these systems from scratch. Not to compete with SageMaker, but
 
 ## The Platform: 4 Subsystems, 1 Operational Goal
 
-![ML platform stateful data plane and stateless control plane](https://raw.githubusercontent.com/danivpv/ml-platform/d9407705a221dfc89e3c00a1c4ca86368e45a5a1/docs/ml-platform-beyond-the-notebook.drawio.svg)
+![ML platform stateful data plane and stateless control plane](/blog/beyond-the-notebook/architecture.svg)
 
 The platform is organized into a **stateful data plane** (S3, DynamoDB, RDS) and a **stateless control plane** (ECS Fargate, EventBridge, CloudWatch). Each subsystem is a self-contained AWS CDK component with its own `infrastructure.py` defining AWS resources and a `runtime/` folder containing the application code. All components are wired together in a single `component.py` file aligned with the [AWS Well-Architected Framework](https://aws.amazon.com/architecture/well-architected/).
 
@@ -41,7 +43,7 @@ The platform is organized into a **stateful data plane** (S3, DynamoDB, RDS) and
 | **Decoupled Compute** | How do latency SLAs hold without wasting compute budget? | ECS Fargate, EventBridge Scheduler | Independent task definitions isolate bursty training memory from lean inference containers. |
 | **IaC + Observability** | How do we iterate on compute without risking data loss? | AWS CDK Python, CloudWatch | `RemovalPolicy.RETAIN` and least-privilege IAM guarantee data plane survival across complete compute rebuilds. |
 
-Explore the working implementation at [`commit 4c60434`](https://github.com/danivpv/ml-platform/tree/41f9d85d0a882fbc37fa829c2935b76e140511c9) and the [27-entry architectural decision log](https://github.com/danivpv/ml-platform/blob/41f9d85d0a882fbc37fa829c2935b76e140511c9/docs/ml-platform-prd.md#2-architectural-decision-log) for the full rationale behind every choice.
+Explore the working implementation at [`commit 41f9d85`](https://github.com/danivpv/ml-platform/tree/41f9d85d0a882fbc37fa829c2935b76e140511c9) and the [27-entry architectural decision log](https://github.com/danivpv/ml-platform/blob/41f9d85d0a882fbc37fa829c2935b76e140511c9/docs/ml-platform-prd.md#2-architecture-decision-log) for the full rationale behind every choice.
 
 ---
 
@@ -61,7 +63,7 @@ Four engineering decisions underpin the platform. Each one is labeled by the cla
 
 ## Two Pesky Bugs
 
-The [full deployment log](https://github.com/danivpv/ml-platform/blob/41f9d85d0a882fbc37fa829c2935b76e140511c9/docs/ml-platform-prd.md#3-bug-and-resolution-log) documents 11 issues encountered during the v1 build. Two are worth calling out: both will cost hours if you hit them without knowing the root cause.
+The v1 build hit 11 issues. Two are worth calling out: both will cost hours if you hit them without knowing the root cause.
 
 | Bug | Symptom | Root Cause | Fix |
 | :--- | :--- | :--- | :--- |
@@ -78,23 +80,16 @@ That is not a missing feature. It is a missing boundary.
 
 Part 2 draws that boundary with a CQRS FastAPI layer. The moment a REST endpoint sits in front of the platform, two sides emerge: ML engineers who own the infrastructure, and data scientists who use it as clients through standard HTTP. That client-server split is what converts a personal workspace into a shared service. Parts 3 and 4 then deep-dive the training and inference subsystems individually, ironing each to production quality before the platform handles real use cases. Future posts cover the monitoring subsystem, applications, and the full Next.js dashboard that makes it accessible to business stakeholders.
 
-The 27-entry [architectural decision log](https://github.com/danivpv/ml-platform/blob/41f9d85d0a882fbc37fa829c2935b76e140511c9/docs/ml-platform-prd.md#2-architectural-decision-log) in the repository documents every trade-off with a specific alternative and a specific cost argument. If you want to understand what platform engineering actually looks like under the surface, start there.
+The 27-entry [architectural decision log](https://github.com/danivpv/ml-platform/blob/41f9d85d0a882fbc37fa829c2935b76e140511c9/docs/ml-platform-prd.md#2-architecture-decision-log) in the repository documents every trade-off with a specific alternative and a specific cost argument. If you want to understand what platform engineering actually looks like under the surface, start there.
 
 Which subsystem would have saved your team the most time if you had it on day one? For me, the feature store. Reply below.
 
 ---
 
-> Daniel Ivan Parra Verde is an ML Engineer specializing in production AI agents, distributed systems, and ML platforms. He authored both the CDK infrastructure and the runtime services for this project.
->
-> [GitHub](https://github.com/danivpv) · [LinkedIn](https://linkedin.com/in/danivpv)
-
----
-
 ### Appendix: Source Code & References
 
-- **Source Code (`commit 4c60434`)**: [github.com/danivpv/ml-platform](https://github.com/danivpv/ml-platform/tree/41f9d85d0a882fbc37fa829c2935b76e140511c9)
-- **27-Entry Architectural Decision Log**: [PRD Section 2](https://github.com/danivpv/ml-platform/blob/41f9d85d0a882fbc37fa829c2935b76e140511c9/docs/ml-platform-prd.md#2-architectural-decision-log)
-- **Full Bug & Resolution Log**: [PRD Section 3](https://github.com/danivpv/ml-platform/blob/41f9d85d0a882fbc37fa829c2935b76e140511c9/docs/ml-platform-prd.md#3-bug-and-resolution-log)
+- **Source Code (`commit 41f9d85`)**: [github.com/danivpv/ml-platform](https://github.com/danivpv/ml-platform/tree/41f9d85d0a882fbc37fa829c2935b76e140511c9)
+- **27-Entry Architectural Decision Log**: [PRD Section 2](https://github.com/danivpv/ml-platform/blob/41f9d85d0a882fbc37fa829c2935b76e140511c9/docs/ml-platform-prd.md#2-architecture-decision-log)
 - **[Feast Documentation](https://docs.feast.dev/)**
 - **[MLflow Model Registry](https://mlflow.org/docs/latest/model-registry.html)**
 - **Architecture Diagram (`docs/ml-platform-beyond-the-notebook.drawio.svg`)**: The diagram was added in [`d9407705a221dfc89e3c00a1c4ca86368e45a5a1`](https://github.com/danivpv/ml-platform/commit/d9407705a221dfc89e3c00a1c4ca86368e45a5a1).

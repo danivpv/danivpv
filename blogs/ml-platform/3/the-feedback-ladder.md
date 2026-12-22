@@ -3,11 +3,13 @@ canonical_url: https://danivpv.com/blog/the-feedback-ladder
 published: false
 series: ML Engineering
 part: 3
+project: ml-platform
+topics: [devops]
 title: "The Feedback Ladder: Fail Early, Fix Fast"
 tags: [docker, cdk, aws, python, devops]
 date: 2027-01-12
 summary: "Part 1 promised that changing compute never touches data. The build quietly broke that promise. Here is how I rebuilt an ML platform's developer loop around boundaries a machine enforces, so a broken boundary fails on a laptop in seconds, not in AWS."
-cover_image:
+cover_image: /blog/the-feedback-ladder/cover.png
 ---
 
 # The Feedback Ladder: Fail Early, Fix Fast
@@ -40,7 +42,7 @@ Every mistake has a cheapest place where it becomes visible. A wrong import is v
 
 The bottom rung starts before the command line. `make hooks` installs git hooks that run Ruff and the import contracts on every commit, and the full `make check` on every push. The hooks call the Makefile rather than their own copies of the tools, so they use the versions pinned in the lockfile and can never disagree with the gate. Lint and the import contracts answer in under two seconds at commit; the full gate, tests included, in about a minute at push.
 
-The rest of this post climbs the ladder: what each rung enforces, and why.
+The rest of this post is about what the rungs enforce, and why.
 
 ---
 
@@ -76,7 +78,7 @@ The same idea reaches the deploy. Account ids, the developer's IP and the alarm 
 
 The API launches training and inference as ECS tasks and schedules them with EventBridge. Neither runs on a laptop. The usual answer is to mock them in tests and hope the cloud behaves. I wanted the whole lifecycle (register, train, predict, schedule) to run locally through the same API.
 
-So the API talks to two interfaces, [`JobRunner` and `Scheduler`](https://github.com/danivpv/ml-platform/tree/7e94337f07e88aef666e1132de29f1c886dba8c7/src/ml_platform/api/runtime/services/), each with two implementations, chosen once at startup from one variable:
+So the API talks to two interfaces, [`JobRunner` and `Scheduler`](https://github.com/danivpv/ml-platform/tree/7e94337f07e88aef666e1132de29f1c886dba8c7/src/ml_platform/api/runtime/services/), each with two implementations, chosen once at startup from one variable in [`dependencies.py`](https://github.com/danivpv/ml-platform/blob/7e94337f07e88aef666e1132de29f1c886dba8c7/src/ml_platform/api/runtime/dependencies.py):
 
 ```python
 if config.job_backend == "local":
@@ -90,7 +92,7 @@ On AWS, a job is an ECS task and a schedule is an EventBridge schedule. On a lap
 
 - **Commands speak a neutral domain.** `Step`, `JobType`, `RunState`. No command, query or route depends on ECS or Docker.
 - **The runner builds what a schedule triggers.** The scheduler only takes a name, a cron expression and a target, so it stays generic.
-- **One schedule validator serves both backends.** A schedule that runs on the laptop also runs on EventBridge, because anything EventBridge would reject is rejected locally first.
+- **One schedule validator serves both backends.** A schedule that runs on the laptop also runs on EventBridge, because the validator accepts only what both can run.
 
 The same seam pays twice more: the route tests run against in-memory fakes of both interfaces, and the Step Functions pipelines in the Training post will be one more `JobRunner`, not a new interface.
 
@@ -104,7 +106,7 @@ The job loop gets the most care, because local iteration speed sets delivery spe
 
 Back to the opening. Not every mistake can be caught cheaply the first time. This one was found at the top of the ladder, deploying the previous version, because no rung below could see it.
 
-![ML platform AWS architecture: stateful and stateless stacks, four Fargate images, private DNS for MLflow](https://raw.githubusercontent.com/danivpv/ml-platform/7e94337f07e88aef666e1132de29f1c886dba8c7/docs/architecture-aws.drawio.svg)
+![ML platform AWS architecture: stateful and stateless stacks, four Fargate images, private DNS for MLflow](/blog/the-feedback-ladder/architecture.svg)
 
 The platform has four images: the API, training and inference in the stateless stack, and MLflow in the stateful stack. All four built from the repo root, and the root `.dockerignore` kept out secrets, `.git`, docs and tests, but let every source file into every image's build context. So each image carried every unit's code.
 
@@ -131,7 +133,7 @@ One list now decides both what Docker builds and what CDK hashes, so the two can
 
 The root `.dockerignore` is now a single `*`. A new Dockerfile without its own list builds with an empty context and fails immediately, instead of quietly inheriting the whole source tree. That mistake now fails on rung 2, in seconds.
 
-The obvious alternative was to give each image its own folder as its build context. But an image needs files above its folder (the lockfile, the shared runtime), and Docker cannot reach outside its context. The supported way around that, extra build contexts, is hashed by CDK by path rather than by content: a change to shared code would leave the hash unchanged and deploy a stale image. I chose a fix that can rebuild too often over one that can rebuild too rarely. Too often costs minutes. Too rarely ships the wrong code.
+The obvious alternative was to give each image its own folder as its build context. But an image needs files above its folder (the lockfile, the shared runtime), and Docker cannot reach outside its context. The supported way around that, extra build contexts, is hashed by CDK by path rather than by content: a change to shared code would leave the hash unchanged and deploy a stale image. CDK's `extraHash` can patch that, but only with a fingerprint wired by hand for each shared folder, one more list that can drift. I chose a fix that can rebuild too often over one that can rebuild too rarely. Too often costs minutes. Too rarely ships the wrong code.
 
 It is a partial fix, and the rest is still ugly. `pyproject.toml` and the lockfile are in every image, so adding a dependency to the API still rebuilds all four, MLflow included. A change to the shared runtime rebuilds the API and both jobs, even when only the jobs use it. And a list that includes too much still passes every check, because nothing tests what a list contains. The first two disappear only when each unit becomes its own package declaring its own dependencies, a uv workspace, which is on the roadmap for a later post.
 
@@ -166,12 +168,6 @@ If you are building ML platforms, or trying to make an AWS codebase fast to chan
 *Where does your team's feedback loop actually catch mistakes: on the laptop, in CI, or in the cloud? And which mistake taught you to move a check one rung lower?*
 
 Share your answer in the comments below or reach out directly on [LinkedIn](https://linkedin.com/in/danivpv).
-
----
-
-*Daniel Ivan Parra Verde is an ML Engineer specializing in production AI agents, distributed systems, and ML platforms. AWS Certified Solutions Architect (Associate) and Generative AI Developer (Professional).*
-
-*[GitHub](https://github.com/danivpv) · [LinkedIn](https://linkedin.com/in/danivpv)*
 
 ---
 
