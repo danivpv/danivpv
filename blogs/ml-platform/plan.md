@@ -142,7 +142,7 @@ TBD from build log.
 
 **Status**: ⏳ After the April talk. May swap with Part 5 (set in March 2027).
 **Thesis (draft)**: *Security and cost policies belong in the pipeline as gates that fail a build, not in a review checklist.*
-**Outline (draft)**: the CI/CD pipeline (`make check`, image scanning, dev to prod promotion), library upgrades and supply chain scanning, security linting and cdk-nag, network least privilege, required cost tags, budgets, NAT and VPC endpoint cost audit.
+**Outline (draft)**: the CI/CD pipeline (`make check`, image scanning, dev to prod promotion), library upgrades and supply chain scanning, security linting and cdk-nag, network least privilege, required cost tags, budgets, NAT and VPC endpoint cost audit. The git history scrub runs in this part; its new SHAs update the commit links in Parts 1 to 3.
 
 ---
 

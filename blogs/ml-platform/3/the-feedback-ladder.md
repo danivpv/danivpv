@@ -1,6 +1,6 @@
 ---
 canonical_url: https://danivpv.com/blog/the-feedback-ladder
-published: false
+published: true
 series: ML Engineering
 part: 3
 project: ml-platform
