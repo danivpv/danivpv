@@ -16,7 +16,7 @@ cover_image: /blog/from-cloud-patterns-to-production/cover.png
 
 Frontier models can solve open problems in mathematics, yet asking Claude for three ways to deploy a local PoC with a recommendation still yields unnecessarily expensive servers, several avoidable migrations, and permanent tech debt. Getting an agent to run in a notebook takes hours; getting it to production across cost, security, and operational boundaries without redoing the work three times requires knowing the cloud primitives cold. This post deconstructs a bounded FinOps agent built across 2 CDK stacks on Amazon Bedrock AgentCore in less than a week.
 
-Every architectural choice, rejected alternative, and IAM boundary in this system is recorded in the [architectural decision log](https://github.com/danivpv/finops-agent/blob/127c52b/docs/PRD.md#architectural-decision-log) at [`commit 127c52b`](https://github.com/danivpv/finops-agent/tree/127c52b), and the live deployment is available at [`main.dz5ronnzg5wwo.amplifyapp.com`](https://main.dz5ronnzg5wwo.amplifyapp.com/).
+Every architectural choice, rejected alternative, and IAM boundary in this system is recorded in the [architectural decision log](https://github.com/danivpv/finops-agent/blob/127c52b/docs/PRD.md#architectural-decision-log) at [`commit 127c52b`](https://github.com/danivpv/finops-agent/tree/127c52b), and the live deployment is available at [`finops.danivpv.com`](https://finops.danivpv.com/).
 
 ---
 
@@ -90,7 +90,7 @@ For engineers and tech leads building on AWS: do you believe structured cloud ce
 - **Architectural Decision Log & Maintainer Contract (`docs/PRD.md`)**: [github.com/danivpv/finops-agent/blob/127c52b/docs/PRD.md](https://github.com/danivpv/finops-agent/blob/127c52b/docs/PRD.md)
 - **Troubleshooting & Incident Log (`docs/troubleshooting.md`)**: [github.com/danivpv/finops-agent/blob/127c52b/docs/troubleshooting.md](https://github.com/danivpv/finops-agent/blob/127c52b/docs/troubleshooting.md)
 - **Architecture Diagram (`docs/finops-agent-architecture.drawio.svg`)**: [raw.githubusercontent.com/danivpv/finops-agent/127c52b/docs/finops-agent-architecture.drawio.svg](https://raw.githubusercontent.com/danivpv/finops-agent/127c52b/docs/finops-agent-architecture.drawio.svg)
-- **Live Demo**: [main.dz5ronnzg5wwo.amplifyapp.com](https://main.dz5ronnzg5wwo.amplifyapp.com/)
+- **Live Demo**: [finops.danivpv.com](https://finops.danivpv.com/)
 - **AWS DevOps Blog (Eric Z. Beard & Rico Huijbers)**: [Best practices for developing cloud applications with AWS CDK](https://aws.amazon.com/blogs/devops/best-practices-for-developing-cloud-applications-with-aws-cdk/)
 - **AWS Developer Blog (Pahud Hsieh & Nathan Peck)**: [Recommended AWS CDK project structure for Python applications](https://aws.amazon.com/blogs/developer/recommended-aws-cdk-project-structure-for-python-applications/)
 - **Udemy (Stéphane Maarek)**: [Ultimate AWS Certified Solutions Architect Associate SAA-C03](https://www.udemy.com/course/aws-certified-solutions-architect-associate-saa-c03/)
